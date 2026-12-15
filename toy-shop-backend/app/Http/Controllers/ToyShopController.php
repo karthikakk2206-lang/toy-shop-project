@@ -49,10 +49,9 @@ class ToyShopController extends Controller
         return response()->json(['customer' => $customer], 200);
     }
 
-    public function loginCustomer(Request $request)
+        public function loginCustomer(Request $request)
     {
-        $customer = DB::table('customers')
-            ->where('email', $request->input('email'))
+        $customer = \App\Models\Customer::where('email', $request->input('email'))
             ->where('password', $request->input('password'))
             ->first();
 
@@ -60,8 +59,14 @@ class ToyShopController extends Controller
             return response()->json(['error' => 'Invalid Email or Password!'], 401);
         }
 
-        return response()->json(['customer' => $customer], 200);
+        $token = $customer->createToken('toyshop-token')->plainTextToken;
+
+        return response()->json([
+            'customer' => $customer,
+            'token' => $token
+        ], 200);
     }
+
 
     public function getCustomers()
     {
